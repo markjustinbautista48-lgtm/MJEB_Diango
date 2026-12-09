@@ -1,9 +1,11 @@
 from django.contrib import messages
+from django.contrib.auth import login
+from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 
-from .forms import StudentForm, TeacherForm
+from .forms import SignUpForm, StudentForm, TeacherForm
 from .models import Student, Teacher
 
 PER_PAGE = 10
@@ -32,6 +34,7 @@ def _page_context(request, queryset, extra=None, per_page=PER_PAGE):
 # Students
 # --------------------------------------------------------------------------
 
+@login_required
 def student_list(request):
     q = request.GET.get("q", "").strip()
     year_level = request.GET.get("year_level", "").strip()
@@ -78,6 +81,7 @@ def student_list(request):
     return render(request, "Student/student_list.html", context)
 
 
+@login_required
 def student_create(request):
     form = StudentForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
@@ -91,6 +95,7 @@ def student_create(request):
     )
 
 
+@login_required
 def student_update(request, pk):
     student = get_object_or_404(Student, pk=pk)
     form = StudentForm(request.POST or None, instance=student)
@@ -105,6 +110,7 @@ def student_update(request, pk):
     )
 
 
+@login_required
 def student_delete(request, pk):
     student = get_object_or_404(Student, pk=pk)
     if request.method == "POST":
@@ -122,6 +128,7 @@ def student_delete(request, pk):
 # Teachers
 # --------------------------------------------------------------------------
 
+@login_required
 def teacher_list(request):
     q = request.GET.get("q", "").strip()
     department = request.GET.get("department", "").strip()
@@ -158,6 +165,7 @@ def teacher_list(request):
     return render(request, "Student/teacher_list.html", context)
 
 
+@login_required
 def teacher_create(request):
     form = TeacherForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
@@ -171,6 +179,7 @@ def teacher_create(request):
     )
 
 
+@login_required
 def teacher_update(request, pk):
     teacher = get_object_or_404(Teacher, pk=pk)
     form = TeacherForm(request.POST or None, instance=teacher)
@@ -185,6 +194,7 @@ def teacher_update(request, pk):
     )
 
 
+@login_required
 def teacher_delete(request, pk):
     teacher = get_object_or_404(Teacher, pk=pk)
     if request.method == "POST":
@@ -195,4 +205,26 @@ def teacher_delete(request, pk):
         request,
         "Student/teacher_confirm_delete.html",
         {"teacher": teacher, "active": "teachers"},
+    )
+
+
+# --------------------------------------------------------------------------
+# Accounts
+# --------------------------------------------------------------------------
+
+def signup(request):
+    if request.user.is_authenticated:
+        return redirect("student_list")
+
+    form = SignUpForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        user = form.save()
+        login(request, user)
+        messages.success(request, f"Welcome, {user.username}! Your account is ready.")
+        return redirect("student_list")
+
+    return render(
+        request,
+        "registration/signup.html",
+        {"form": form, "title": "Create account", "active": "signup"},
     )

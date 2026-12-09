@@ -1,6 +1,8 @@
 import re
 
 from django import forms
+from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
+from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 
 from .models import Student, Teacher
@@ -194,3 +196,50 @@ class StudentForm(forms.ModelForm):
         if len(course) < 2:
             raise ValidationError("Course must be at least 2 characters.")
         return course.upper()
+
+
+class LoginForm(AuthenticationForm):
+    """Django's login form with the same styling and placeholders as the rest."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        _apply_input_class(self)
+        self.fields["username"].widget.attrs["placeholder"] = "Your username"
+        self.fields["password"].widget.attrs["placeholder"] = "Your password"
+
+
+class SignUpForm(UserCreationForm):
+    """Self-service account creation, stored in Django's auth_user table."""
+
+    email = forms.EmailField(
+        required=True,
+        label="Email address",
+        error_messages={"required": "An email address is required."},
+        widget=forms.EmailInput(attrs={"placeholder": "e.g. kmsantiago@mjc.edu.ph"}),
+    )
+
+    class Meta(UserCreationForm.Meta):
+        model = User
+        fields = ("username", "email")
+        labels = {"username": "Username"}
+        widgets = {
+            "username": forms.TextInput(attrs={"placeholder": "e.g. kmsantiago"}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        _apply_input_class(self)
+        self.fields["password1"].widget.attrs["placeholder"] = "At least 8 characters"
+        self.fields["password2"].widget.attrs["placeholder"] = "Repeat the password"
+
+    def clean_username(self):
+        username = (self.cleaned_data.get("username") or "").strip()
+        if User.objects.filter(username__iexact=username).exists():
+            raise ValidationError("That username is already taken.")
+        return username
+
+    def clean_email(self):
+        email = (self.cleaned_data.get("email") or "").strip().lower()
+        if User.objects.filter(email__iexact=email).exists():
+            raise ValidationError("An account with that email already exists.")
+        return email

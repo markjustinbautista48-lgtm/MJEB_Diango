@@ -55,7 +55,31 @@
 
     .brand span { color: #7fc0f5; }
 
-    .nav { display: flex; gap: .35rem; }
+    .nav { display: flex; gap: .35rem; align-items: center; }
+
+    .nav-user {
+      color: #9fc4e6;
+      font-size: .85rem;
+      font-weight: 600;
+      padding: 0 .3rem;
+    }
+
+    .nav-logout { margin: 0; }
+
+    .nav-btn {
+      background: transparent;
+      border: 1px solid rgba(207, 224, 240, .35);
+      color: #cfe0f0;
+      padding: .42rem .8rem;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: .9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .15s, color .15s;
+    }
+
+    .nav-btn:hover { background: rgba(255, 255, 255, .1); color: #fff; }
 
     .nav a {
       color: #cfe0f0;
@@ -333,6 +357,16 @@
       <nav class="nav">
         <a href="{% url 'student_list' %}" class="{% if active == 'students' %}active{% endif %}">Students</a>
         <a href="{% url 'teacher_list' %}" class="{% if active == 'teachers' %}active{% endif %}">Teachers</a>
+        {% if user.is_authenticated %}
+          <span class="nav-user">{{ user.username }}</span>
+          <form class="nav-logout" method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button class="nav-btn" type="submit">Log out</button>
+          </form>
+        {% else %}
+          <a href="{% url 'login' %}" class="{% if active == 'login' %}active{% endif %}">Log in</a>
+          <a href="{% url 'signup' %}" class="{% if active == 'signup' %}active{% endif %}">Sign up</a>
+        {% endif %}
       </nav>
     </div>
   </header>
