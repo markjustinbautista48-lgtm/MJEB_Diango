@@ -1,0 +1,91 @@
+{% extends "Student/base.html" %}
+
+{% block title %}Teachers | Student Information System{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Teachers</h1>
+    <p>
+      {{ total }} record{{ total|pluralize }}
+      {% if is_filtered %}matched &middot; <a href="{% url 'teacher_list' %}">clear filters</a>{% else %}on file{% endif %}
+    </p>
+  </div>
+  <a class="btn btn-primary" href="{% url 'teacher_create' %}">+ Add Teacher</a>
+</div>
+
+<div class="card">
+  <form class="filters" method="get">
+    <div class="f">
+      <label for="f-q">Search</label>
+      <input class="input" id="f-q" type="text" name="q" value="{{ q }}" placeholder="Employee ID, name, email or department">
+    </div>
+    <div class="f">
+      <label for="f-dept">Department</label>
+      <select id="f-dept" name="department">
+        <option value="">All</option>
+        {% for d in departments %}
+          <option value="{{ d }}" {% if department == d %}selected{% endif %}>{{ d }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="f">
+      <label>&nbsp;</label>
+      <button type="submit" class="btn btn-primary">Apply</button>
+    </div>
+    <div class="spacer"></div>
+    <div class="f">
+      <label>&nbsp;</label>
+      <a class="btn btn-ghost" href="{% url 'teacher_list' %}">Reset</a>
+    </div>
+  </form>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Employee ID</th>
+        <th>First Name</th>
+        <th>Middle Name</th>
+        <th>Last Name</th>
+        <th>Department</th>
+        <th>Email</th>
+        <th>Date Hired</th>
+        <th>Students</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for teacher in page_obj %}
+        <tr>
+          <td class="nowrap">{{ teacher.employee_id }}</td>
+          <td>{{ teacher.first_name }}</td>
+          <td>{{ teacher.middle_name|default:"—" }}</td>
+          <td>{{ teacher.last_name }}</td>
+          <td>{{ teacher.department }}</td>
+          <td>{{ teacher.email|default:"—" }}</td>
+          <td class="nowrap">{{ teacher.date_hired }}</td>
+          <td class="nowrap">{{ teacher.students.count }}</td>
+          <td>
+            <div class="row-actions">
+              <a class="btn btn-ghost btn-sm" href="{% url 'teacher_update' teacher.pk %}">Edit</a>
+              <a class="btn btn-danger btn-sm" href="{% url 'teacher_delete' teacher.pk %}">Delete</a>
+            </div>
+          </td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="9" class="empty">
+            {% if is_filtered %}
+              No teachers matched your filters. <a href="{% url 'teacher_list' %}">Clear them</a>.
+            {% else %}
+              No teachers yet. <a href="{% url 'teacher_create' %}">Add the first one</a>.
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% include "Student/_pager.html" %}
+</div>
+{% endblock %}

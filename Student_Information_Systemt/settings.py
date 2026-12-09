@@ -5,12 +5,24 @@ Django settings for Student_Information_Systemt project.
 import os
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
+from dotenv import load_dotenv
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# Load secrets from .env (gitignored). See .env.example for the required keys.
+load_dotenv(BASE_DIR / ".env")
+
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = "django-insecure-change-me-in-production-9x2v7kq3mz8p4r1t6w0y5n"
+# Never hardcode it — set DJANGO_SECRET_KEY in .env (local) or the host's
+# environment variables (production).
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY")
+if not SECRET_KEY:
+    raise ImproperlyConfigured(
+        "DJANGO_SECRET_KEY is not set. Copy .env.example to .env and fill it in."
+    )
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
@@ -69,7 +81,7 @@ DATABASES = {
         "ENGINE": "django.db.backends.postgresql",
         "NAME": os.environ.get("DB_NAME", "student_information_system"),
         "USER": os.environ.get("DB_USER", "mjeb_django"),
-        "PASSWORD": os.environ.get("DB_PASSWORD", "mjeb2026"),
+        "PASSWORD": os.environ.get("DB_PASSWORD", ""),
         "HOST": os.environ.get("DB_HOST", "localhost"),
         "PORT": os.environ.get("DB_PORT", "5432"),
     }

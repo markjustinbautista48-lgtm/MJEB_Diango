@@ -1,0 +1,170 @@
+import re
+
+from django import forms
+from django.core.exceptions import ValidationError
+
+from .models import Student, Teacher
+
+# Letters, spaces and the usual name punctuation (Ñ, apostrophes, hyphens, periods).
+NAME_RE = re.compile(r"^[A-Za-zÑñ.'\- ]+$")
+ID_RE = re.compile(r"^[A-Za-z0-9\-]+$")
+
+
+def _apply_input_class(form):
+    """Give every widget a shared CSS class so the base template can style them."""
+    for field in form.fields.values():
+        if isinstance(field.widget, forms.CheckboxInput):
+            continue
+        field.widget.attrs.setdefault("class", "input")
+
+
+def _clean_name(value, label):
+    value = (value or "").strip()
+    if len(value) < 2:
+        raise ValidationError(f"{label} must be at least 2 characters.")
+    if not NAME_RE.match(value):
+        raise ValidationError(f"{label} may only contain letters, spaces, hyphens and apostrophes.")
+    return value.title()
+
+
+def _clean_middle_name(value):
+    """Middle names are optional; validate the letters when one is given."""
+    value = (value or "").strip()
+    if not value:
+        return ""
+    if not NAME_RE.match(value):
+        raise ValidationError(
+            "Middle name may only contain letters, spaces, hyphens and apostrophes."
+        )
+    return value.title()
+
+
+def _clean_email(value, model, instance, label):
+    value = (value or "").strip().lower()
+    qs = model.objects.filter(email__iexact=value)
+    if instance and instance.pk:
+        qs = qs.exclude(pk=instance.pk)
+    if qs.exists():
+        raise ValidationError(f"That {label} email is already registered.")
+    return value
+
+
+class TeacherForm(forms.ModelForm):
+    email = forms.EmailField(
+        required=True,
+        label="Email address",
+        error_messages={"required": "An email address is required."},
+    )
+
+    class Meta:
+        model = Teacher
+        fields = [
+            "employee_id",
+            "first_name",
+            "middle_name",
+            "last_name",
+            "email",
+            "department",
+        ]
+        labels = {
+            "employee_id": "Employee ID",
+            "middle_name": "Middle name",
+            "department": "Department",
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        _apply_input_class(self)
+
+    def clean_employee_id(self):
+        employee_id = (self.cleaned_data.get("employee_id") or "").strip().upper()
+        if len(employee_id) < 3:
+            raise ValidationError("Employee ID must be at least 3 characters.")
+        if not ID_RE.match(employee_id):
+            raise ValidationError("Employee ID may only contain letters, numbers and hyphens.")
+        qs = Teacher.objects.filter(employee_id__iexact=employee_id)
+        if self.instance.pk:
+            qs = qs.exclude(pk=self.instance.pk)
+        if qs.exists():
+            raise ValidationError("That employee ID is already in use.")
+        return employee_id
+
+    def clean_first_name(self):
+        return _clean_name(self.cleaned_data.get("first_name"), "First name")
+
+    def clean_middle_name(self):
+        return _clean_middle_name(self.cleaned_data.get("middle_name"))
+
+    def clean_last_name(self):
+        return _clean_name(self.cleaned_data.get("last_name"), "Last name")
+
+    def clean_email(self):
+        return _clean_email(self.cleaned_data.get("email"), Teacher, self.instance, "teacher")
+
+    def clean_department(self):
+        department = (self.cleaned_data.get("department") or "").strip()
+        if len(department) < 2:
+            raise ValidationError("Department must be at least 2 characters.")
+        return department
+
+
+class StudentForm(forms.ModelForm):
+    email = forms.EmailField(
+        required=True,
+        label="Email address",
+        error_messages={"required": "An email address is required."},
+    )
+    year_level = forms.ChoiceField(choices=Student.YEAR_LEVELS, label="Year level")
+
+    class Meta:
+        model = Student
+        fields = [
+            "student_id",
+            "first_name",
+            "middle_name",
+            "last_name",
+            "email",
+            "course",
+            "year_level",
+            "teacher",
+        ]
+        labels = {
+            "student_id": "Student ID",
+            "middle_name": "Middle name",
+            "teacher": "Teacher (adviser)",
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        _apply_input_class(self)
+
+    def clean_student_id(self):
+        student_id = (self.cleaned_data.get("student_id") or "").strip().upper()
+        if len(student_id) < 4:
+            raise ValidationError("Student ID must be at least 4 characters.")
+        if not ID_RE.match(student_id):
+            raise ValidationError("Student ID may only contain letters, numbers and hyphens.")
+        qs = Student.objects.filter(student_id__iexact=student_id)
+        if self.instance.pk:
+            qs = qs.exclude(pk=self.instance.pk)
+        if qs.exists():
+            raise ValidationError("That student ID is already in use.")
+        return student_id
+
+    def clean_first_name(self):
+        return _clean_name(self.cleaned_data.get("first_name"), "First name")
+
+    def clean_middle_name(self):
+        return _clean_middle_name(self.cleaned_data.get("middle_name"))
+
+    def clean_last_name(self):
+        return _clean_name(self.cleaned_data.get("last_name"), "Last name")
+
+    def clean_email(self):
+        return _clean_email(self.cleaned_data.get("email"), Student, self.instance, "student")
+
+    def clean_course(self):
+        course = (self.cleaned_data.get("course") or "").strip()
+        if len(course) < 2:
+            raise ValidationError("Course must be at least 2 characters.")
+        return course.upper()

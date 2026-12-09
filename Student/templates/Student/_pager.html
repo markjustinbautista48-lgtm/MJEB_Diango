@@ -1,0 +1,29 @@
+<div class="pager">
+  <div>
+    Showing <strong>{{ page_obj.start_index }}&ndash;{{ page_obj.end_index }}</strong>
+    of <strong>{{ total }}</strong> record{{ total|pluralize }}
+    &middot; Page {{ page_obj.number }} of {{ paginator.num_pages }}
+    &middot; 10 per page
+  </div>
+  <div class="pager-links">
+    {% if page_obj.has_previous %}
+      <a href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.previous_page_number }}">&lsaquo; Prev</a>
+    {% else %}
+      <span class="disabled">&lsaquo; Prev</span>
+    {% endif %}
+
+    {% for num in paginator.page_range %}
+      {% if num == page_obj.number %}
+        <span class="current">{{ num }}</span>
+      {% elif num >= page_obj.number|add:"-2" and num <= page_obj.number|add:"2" %}
+        <a href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ num }}">{{ num }}</a>
+      {% endif %}
+    {% endfor %}
+
+    {% if page_obj.has_next %}
+      <a href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.next_page_number }}">Next &rsaquo;</a>
+    {% else %}
+      <span class="disabled">Next &rsaquo;</span>
+    {% endif %}
+  </div>
+</div>
