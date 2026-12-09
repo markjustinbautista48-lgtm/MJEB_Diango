@@ -6,7 +6,7 @@ from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .forms import SignUpForm, StudentForm, TeacherForm
-from .models import Student, Teacher
+from .models import LoginLog, Student, Teacher
 
 PER_PAGE = 10
 
@@ -219,6 +219,11 @@ def signup(request):
     form = SignUpForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         user = form.save()
+        LoginLog.objects.create(
+            user=user,
+            username=user.get_username(),
+            action="create",
+        )
         login(request, user)
         messages.success(request, f"Welcome, {user.username}! Your account is ready.")
         return redirect("student_list")

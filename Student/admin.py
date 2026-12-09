@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Student, Teacher
+from .models import LoginLog, Student, Teacher
 
 
 class StudentInline(admin.TabularInline):
@@ -32,3 +32,11 @@ class StudentAdmin(admin.ModelAdmin):
     search_fields = ("student_id", "first_name", "middle_name", "last_name", "course")
     list_filter = ("year_level", "course", "teacher")
     list_select_related = ("teacher",)
+
+
+@admin.register(LoginLog)
+class LoginLogAdmin(admin.ModelAdmin):
+    list_display = ("username", "action", "logged_at")
+    list_filter = ("action", "logged_at")
+    search_fields = ("username",)
+    date_hierarchy = "logged_at"

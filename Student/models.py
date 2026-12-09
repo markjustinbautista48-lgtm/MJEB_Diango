@@ -64,3 +64,32 @@ class Student(models.Model):
 
     def __str__(self):
         return f"{self.student_id} - {self.full_name}"
+
+
+class LoginLog(models.Model):
+    """Records every successful login and logout for auditing."""
+
+    ACTION_CHOICES = [
+        ("create", "Create account"),
+        ("login", "Login"),
+        ("logout", "Logout"),
+    ]
+
+    user = models.ForeignKey(
+        "auth.User",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="login_logs",
+    )
+    username = models.CharField(max_length=150)
+    action = models.CharField(max_length=10, choices=ACTION_CHOICES)
+    logged_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-logged_at"]
+        verbose_name = "login log"
+        verbose_name_plural = "login logs"
+
+    def __str__(self):
+        return f"{self.username} {self.action} at {self.logged_at:%Y-%m-%d %H:%M:%S}"
