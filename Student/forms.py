@@ -54,6 +54,9 @@ class TeacherForm(forms.ModelForm):
         required=True,
         label="Email address",
         error_messages={"required": "An email address is required."},
+        widget=forms.EmailInput(
+            attrs={"placeholder": "e.g. juan.delacruz@school.edu"}
+        ),
     )
 
     class Meta:
@@ -70,6 +73,15 @@ class TeacherForm(forms.ModelForm):
             "employee_id": "Employee ID",
             "middle_name": "Middle name",
             "department": "Department",
+        }
+        widgets = {
+            "employee_id": forms.TextInput(attrs={"placeholder": "e.g. EMP-0001"}),
+            "first_name": forms.TextInput(attrs={"placeholder": "e.g. Juan"}),
+            "middle_name": forms.TextInput(attrs={"placeholder": "e.g. Santos (optional)"}),
+            "last_name": forms.TextInput(attrs={"placeholder": "e.g. Dela Cruz"}),
+            "department": forms.TextInput(
+                attrs={"placeholder": "e.g. College of Engineering"}
+            ),
         }
 
     def __init__(self, *args, **kwargs):
@@ -113,6 +125,9 @@ class StudentForm(forms.ModelForm):
         required=True,
         label="Email address",
         error_messages={"required": "An email address is required."},
+        widget=forms.EmailInput(
+            attrs={"placeholder": "e.g. juan.delacruz@school.edu"}
+        ),
     )
     year_level = forms.ChoiceField(choices=Student.YEAR_LEVELS, label="Year level")
 
@@ -133,10 +148,21 @@ class StudentForm(forms.ModelForm):
             "middle_name": "Middle name",
             "teacher": "Teacher (adviser)",
         }
+        widgets = {
+            "student_id": forms.TextInput(attrs={"placeholder": "e.g. 2026-00123"}),
+            "first_name": forms.TextInput(attrs={"placeholder": "e.g. Maria"}),
+            "middle_name": forms.TextInput(attrs={"placeholder": "e.g. Reyes (optional)"}),
+            "last_name": forms.TextInput(attrs={"placeholder": "e.g. Santos"}),
+            "course": forms.TextInput(
+                attrs={"placeholder": "e.g. BS Computer Science"}
+            ),
+        }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         _apply_input_class(self)
+        # A <select> can't render a placeholder, so give it an empty label.
+        self.fields["teacher"].empty_label = "Select a teacher (optional)"
 
     def clean_student_id(self):
         student_id = (self.cleaned_data.get("student_id") or "").strip().upper()
