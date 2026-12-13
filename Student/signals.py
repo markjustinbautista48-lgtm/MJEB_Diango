@@ -16,9 +16,9 @@ def record_login(sender, request, user, **kwargs):
 @receiver(user_logged_out)
 def record_logout(sender, request, user, **kwargs):
     # `user` is None when the session was already invalid/expired.
-    username = user.get_username() if user is not None else "anonymous"
+    MJEB_username = user.get_username() if user is not None else "anonymous"
     LoginLog.objects.create(
         user=user,
-        username=username,
+        username=MJEB_username,
         action="logout",
     )

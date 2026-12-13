@@ -7,8 +7,8 @@
   <div>
     <h1>Teachers</h1>
     <p>
-      {{ total }} record{{ total|pluralize }}
-      {% if is_filtered %}matched &middot; <a href="{% url 'teacher_list' %}">clear filters</a>{% else %}on file{% endif %}
+      {{ MJEB_total }} record{{ MJEB_total|pluralize }}
+      {% if MJEB_is_filtered %}matched &middot; <a href="{% url 'teacher_list' %}">clear filters</a>{% else %}on file{% endif %}
     </p>
   </div>
   <a class="btn btn-primary" href="{% url 'teacher_create' %}">+ Add Teacher</a>
@@ -18,14 +18,14 @@
   <form class="filters" method="get">
     <div class="f">
       <label for="f-q">Search</label>
-      <input class="input" id="f-q" type="text" name="q" value="{{ q }}" placeholder="Employee ID, name, email or department">
+      <input class="input" id="f-q" type="text" name="q" value="{{ MJEB_q }}" placeholder="Employee ID, name, email or department">
     </div>
     <div class="f">
       <label for="f-dept">Department</label>
       <select id="f-dept" name="department">
         <option value="">All</option>
-        {% for d in departments %}
-          <option value="{{ d }}" {% if department == d %}selected{% endif %}>{{ d }}</option>
+        {% for MJEB_d in MJEB_departments %}
+          <option value="{{ MJEB_d }}" {% if MJEB_department == MJEB_d %}selected{% endif %}>{{ MJEB_d }}</option>
         {% endfor %}
       </select>
     </div>
@@ -55,27 +55,27 @@
       </tr>
     </thead>
     <tbody>
-      {% for teacher in page_obj %}
+      {% for MJEB_teacher in MJEB_page_obj %}
         <tr>
-          <td class="nowrap">{{ teacher.employee_id }}</td>
-          <td>{{ teacher.first_name }}</td>
-          <td>{{ teacher.middle_name|default:"—" }}</td>
-          <td>{{ teacher.last_name }}</td>
-          <td>{{ teacher.department }}</td>
-          <td>{{ teacher.email|default:"—" }}</td>
-          <td class="nowrap">{{ teacher.date_hired }}</td>
-          <td class="nowrap">{{ teacher.students.count }}</td>
+          <td class="nowrap">{{ MJEB_teacher.employee_id }}</td>
+          <td>{{ MJEB_teacher.first_name }}</td>
+          <td>{{ MJEB_teacher.middle_name|default:"—" }}</td>
+          <td>{{ MJEB_teacher.last_name }}</td>
+          <td>{{ MJEB_teacher.department }}</td>
+          <td>{{ MJEB_teacher.email|default:"—" }}</td>
+          <td class="nowrap">{{ MJEB_teacher.date_hired }}</td>
+          <td class="nowrap">{{ MJEB_teacher.students.count }}</td>
           <td>
             <div class="row-actions">
-              <a class="btn btn-ghost btn-sm" href="{% url 'teacher_update' teacher.pk %}">Edit</a>
-              <a class="btn btn-danger btn-sm" href="{% url 'teacher_delete' teacher.pk %}">Delete</a>
+              <a class="btn btn-ghost btn-sm" href="{% url 'teacher_update' MJEB_teacher.pk %}">Edit</a>
+              <a class="btn btn-danger btn-sm" href="{% url 'teacher_delete' MJEB_teacher.pk %}">Delete</a>
             </div>
           </td>
         </tr>
       {% empty %}
         <tr>
           <td colspan="9" class="empty">
-            {% if is_filtered %}
+            {% if MJEB_is_filtered %}
               No teachers matched your filters. <a href="{% url 'teacher_list' %}">Clear them</a>.
             {% else %}
               No teachers yet. <a href="{% url 'teacher_create' %}">Add the first one</a>.

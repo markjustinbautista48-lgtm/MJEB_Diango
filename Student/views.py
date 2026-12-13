@@ -8,26 +8,26 @@ from django.shortcuts import get_object_or_404, redirect, render
 from .forms import SignUpForm, StudentForm, TeacherForm
 from .models import LoginLog, Student, Teacher
 
-PER_PAGE = 10
+MJEB_PER_PAGE = 10
 
 
-def _page_context(request, queryset, extra=None, per_page=PER_PAGE):
+def _page_context(MJEB_request, MJEB_queryset, MJEB_extra=None, MJEB_per_page=MJEB_PER_PAGE):
     """Paginate a queryset and keep every filter param in the pager links."""
-    paginator = Paginator(queryset, per_page)
-    page_obj = paginator.get_page(request.GET.get("page"))
+    MJEB_paginator = Paginator(MJEB_queryset, MJEB_per_page)
+    MJEB_page_obj = MJEB_paginator.get_page(MJEB_request.GET.get("page"))
 
-    params = request.GET.copy()
-    params.pop("page", None)
+    MJEB_params = MJEB_request.GET.copy()
+    MJEB_params.pop("page", None)
 
-    context = {
-        "page_obj": page_obj,
-        "paginator": paginator,
-        "total": paginator.count,
-        "querystring": params.urlencode(),
+    MJEB_context = {
+        "MJEB_page_obj": MJEB_page_obj,
+        "MJEB_paginator": MJEB_paginator,
+        "MJEB_total": MJEB_paginator.count,
+        "MJEB_querystring": MJEB_params.urlencode(),
     }
-    if extra:
-        context.update(extra)
-    return context
+    if MJEB_extra:
+        MJEB_context.update(MJEB_extra)
+    return MJEB_context
 
 
 # --------------------------------------------------------------------------
@@ -35,92 +35,92 @@ def _page_context(request, queryset, extra=None, per_page=PER_PAGE):
 # --------------------------------------------------------------------------
 
 @login_required
-def student_list(request):
-    q = request.GET.get("q", "").strip()
-    year_level = request.GET.get("year_level", "").strip()
-    course = request.GET.get("course", "").strip()
-    teacher_id = request.GET.get("teacher", "").strip()
+def student_list(MJEB_request):
+    MJEB_q = MJEB_request.GET.get("q", "").strip()
+    MJEB_year_level = MJEB_request.GET.get("year_level", "").strip()
+    MJEB_course = MJEB_request.GET.get("course", "").strip()
+    MJEB_teacher_id = MJEB_request.GET.get("teacher", "").strip()
 
-    students = Student.objects.select_related("teacher")
+    MJEB_students = Student.objects.select_related("teacher")
 
-    if q:
-        students = students.filter(
-            Q(student_id__icontains=q)
-            | Q(first_name__icontains=q)
-            | Q(middle_name__icontains=q)
-            | Q(last_name__icontains=q)
-            | Q(email__icontains=q)
-            | Q(course__icontains=q)
+    if MJEB_q:
+        MJEB_students = MJEB_students.filter(
+            Q(student_id__icontains=MJEB_q)
+            | Q(first_name__icontains=MJEB_q)
+            | Q(middle_name__icontains=MJEB_q)
+            | Q(last_name__icontains=MJEB_q)
+            | Q(email__icontains=MJEB_q)
+            | Q(course__icontains=MJEB_q)
         )
-    if year_level:
-        students = students.filter(year_level=year_level)
-    if course:
-        students = students.filter(course__iexact=course)
-    if teacher_id.isdigit():
-        students = students.filter(teacher_id=int(teacher_id))
+    if MJEB_year_level:
+        MJEB_students = MJEB_students.filter(year_level=MJEB_year_level)
+    if MJEB_course:
+        MJEB_students = MJEB_students.filter(course__iexact=MJEB_course)
+    if MJEB_teacher_id.isdigit():
+        MJEB_students = MJEB_students.filter(teacher_id=int(MJEB_teacher_id))
 
-    context = _page_context(
-        request,
-        students,
+    MJEB_context = _page_context(
+        MJEB_request,
+        MJEB_students,
         {
-            "active": "students",
-            "q": q,
-            "year_level": year_level,
-            "course": course,
-            "teacher_id": teacher_id,
-            "year_levels": Student.YEAR_LEVELS,
-            "teachers": Teacher.objects.all(),
-            "courses": (
+            "MJEB_active": "students",
+            "MJEB_q": MJEB_q,
+            "MJEB_year_level": MJEB_year_level,
+            "MJEB_course": MJEB_course,
+            "MJEB_teacher_id": MJEB_teacher_id,
+            "MJEB_year_levels": Student.MJEB_YEAR_LEVELS,
+            "MJEB_teachers": Teacher.objects.all(),
+            "MJEB_courses": (
                 Student.objects.order_by("course")
                 .values_list("course", flat=True)
                 .distinct()
             ),
-            "is_filtered": bool(q or year_level or course or teacher_id),
+            "MJEB_is_filtered": bool(MJEB_q or MJEB_year_level or MJEB_course or MJEB_teacher_id),
         },
     )
-    return render(request, "Student/student_list.html", context)
+    return render(MJEB_request, "Student/student_list.html", MJEB_context)
 
 
 @login_required
-def student_create(request):
-    form = StudentForm(request.POST or None)
-    if request.method == "POST" and form.is_valid():
-        student = form.save()
-        messages.success(request, f"Student {student.full_name} was added.")
+def student_create(MJEB_request):
+    MJEB_form = StudentForm(MJEB_request.POST or None)
+    if MJEB_request.method == "POST" and MJEB_form.is_valid():
+        MJEB_student = MJEB_form.save()
+        messages.success(MJEB_request, f"Student {MJEB_student.full_name} was added.")
         return redirect("student_list")
     return render(
-        request,
+        MJEB_request,
         "Student/student_form.html",
-        {"form": form, "title": "Add Student", "active": "students"},
+        {"MJEB_form": MJEB_form, "MJEB_title": "Add Student", "MJEB_active": "students"},
     )
 
 
 @login_required
-def student_update(request, pk):
-    student = get_object_or_404(Student, pk=pk)
-    form = StudentForm(request.POST or None, instance=student)
-    if request.method == "POST" and form.is_valid():
-        form.save()
-        messages.success(request, f"Student {student.full_name} was updated.")
+def student_update(MJEB_request, pk):
+    MJEB_student = get_object_or_404(Student, pk=pk)
+    MJEB_form = StudentForm(MJEB_request.POST or None, instance=MJEB_student)
+    if MJEB_request.method == "POST" and MJEB_form.is_valid():
+        MJEB_form.save()
+        messages.success(MJEB_request, f"Student {MJEB_student.full_name} was updated.")
         return redirect("student_list")
     return render(
-        request,
+        MJEB_request,
         "Student/student_form.html",
-        {"form": form, "title": "Edit Student", "active": "students"},
+        {"MJEB_form": MJEB_form, "MJEB_title": "Edit Student", "MJEB_active": "students"},
     )
 
 
 @login_required
-def student_delete(request, pk):
-    student = get_object_or_404(Student, pk=pk)
-    if request.method == "POST":
-        messages.success(request, f"Student {student.full_name} was deleted.")
-        student.delete()
+def student_delete(MJEB_request, pk):
+    MJEB_student = get_object_or_404(Student, pk=pk)
+    if MJEB_request.method == "POST":
+        messages.success(MJEB_request, f"Student {MJEB_student.full_name} was deleted.")
+        MJEB_student.delete()
         return redirect("student_list")
     return render(
-        request,
+        MJEB_request,
         "Student/student_confirm_delete.html",
-        {"student": student, "active": "students"},
+        {"MJEB_student": MJEB_student, "MJEB_active": "students"},
     )
 
 
@@ -129,82 +129,82 @@ def student_delete(request, pk):
 # --------------------------------------------------------------------------
 
 @login_required
-def teacher_list(request):
-    q = request.GET.get("q", "").strip()
-    department = request.GET.get("department", "").strip()
+def teacher_list(MJEB_request):
+    MJEB_q = MJEB_request.GET.get("q", "").strip()
+    MJEB_department = MJEB_request.GET.get("department", "").strip()
 
-    teachers = Teacher.objects.all()
+    MJEB_teachers = Teacher.objects.all()
 
-    if q:
-        teachers = teachers.filter(
-            Q(employee_id__icontains=q)
-            | Q(first_name__icontains=q)
-            | Q(middle_name__icontains=q)
-            | Q(last_name__icontains=q)
-            | Q(email__icontains=q)
-            | Q(department__icontains=q)
+    if MJEB_q:
+        MJEB_teachers = MJEB_teachers.filter(
+            Q(employee_id__icontains=MJEB_q)
+            | Q(first_name__icontains=MJEB_q)
+            | Q(middle_name__icontains=MJEB_q)
+            | Q(last_name__icontains=MJEB_q)
+            | Q(email__icontains=MJEB_q)
+            | Q(department__icontains=MJEB_q)
         )
-    if department:
-        teachers = teachers.filter(department__iexact=department)
+    if MJEB_department:
+        MJEB_teachers = MJEB_teachers.filter(department__iexact=MJEB_department)
 
-    context = _page_context(
-        request,
-        teachers,
+    MJEB_context = _page_context(
+        MJEB_request,
+        MJEB_teachers,
         {
-            "active": "teachers",
-            "q": q,
-            "department": department,
-            "departments": (
+            "MJEB_active": "teachers",
+            "MJEB_q": MJEB_q,
+            "MJEB_department": MJEB_department,
+            "MJEB_departments": (
                 Teacher.objects.order_by("department")
                 .values_list("department", flat=True)
                 .distinct()
             ),
-            "is_filtered": bool(q or department),
+            "MJEB_is_filtered": bool(MJEB_q or MJEB_department),
         },
     )
-    return render(request, "Student/teacher_list.html", context)
+    return render(MJEB_request, "Student/teacher_list.html", MJEB_context)
 
 
 @login_required
-def teacher_create(request):
-    form = TeacherForm(request.POST or None)
-    if request.method == "POST" and form.is_valid():
-        teacher = form.save()
-        messages.success(request, f"Teacher {teacher.full_name} was added.")
+def teacher_create(MJEB_request):
+    MJEB_form = TeacherForm(MJEB_request.POST or None)
+    if MJEB_request.method == "POST" and MJEB_form.is_valid():
+        MJEB_teacher = MJEB_form.save()
+        messages.success(MJEB_request, f"Teacher {MJEB_teacher.full_name} was added.")
         return redirect("teacher_list")
     return render(
-        request,
+        MJEB_request,
         "Student/teacher_form.html",
-        {"form": form, "title": "Add Teacher", "active": "teachers"},
+        {"MJEB_form": MJEB_form, "MJEB_title": "Add Teacher", "MJEB_active": "teachers"},
     )
 
 
 @login_required
-def teacher_update(request, pk):
-    teacher = get_object_or_404(Teacher, pk=pk)
-    form = TeacherForm(request.POST or None, instance=teacher)
-    if request.method == "POST" and form.is_valid():
-        form.save()
-        messages.success(request, f"Teacher {teacher.full_name} was updated.")
+def teacher_update(MJEB_request, pk):
+    MJEB_teacher = get_object_or_404(Teacher, pk=pk)
+    MJEB_form = TeacherForm(MJEB_request.POST or None, instance=MJEB_teacher)
+    if MJEB_request.method == "POST" and MJEB_form.is_valid():
+        MJEB_form.save()
+        messages.success(MJEB_request, f"Teacher {MJEB_teacher.full_name} was updated.")
         return redirect("teacher_list")
     return render(
-        request,
+        MJEB_request,
         "Student/teacher_form.html",
-        {"form": form, "title": "Edit Teacher", "active": "teachers"},
+        {"MJEB_form": MJEB_form, "MJEB_title": "Edit Teacher", "MJEB_active": "teachers"},
     )
 
 
 @login_required
-def teacher_delete(request, pk):
-    teacher = get_object_or_404(Teacher, pk=pk)
-    if request.method == "POST":
-        messages.success(request, f"Teacher {teacher.full_name} was deleted.")
-        teacher.delete()
+def teacher_delete(MJEB_request, pk):
+    MJEB_teacher = get_object_or_404(Teacher, pk=pk)
+    if MJEB_request.method == "POST":
+        messages.success(MJEB_request, f"Teacher {MJEB_teacher.full_name} was deleted.")
+        MJEB_teacher.delete()
         return redirect("teacher_list")
     return render(
-        request,
+        MJEB_request,
         "Student/teacher_confirm_delete.html",
-        {"teacher": teacher, "active": "teachers"},
+        {"MJEB_teacher": MJEB_teacher, "MJEB_active": "teachers"},
     )
 
 
@@ -212,24 +212,24 @@ def teacher_delete(request, pk):
 # Accounts
 # --------------------------------------------------------------------------
 
-def signup(request):
-    if request.user.is_authenticated:
+def signup(MJEB_request):
+    if MJEB_request.user.is_authenticated:
         return redirect("student_list")
 
-    form = SignUpForm(request.POST or None)
-    if request.method == "POST" and form.is_valid():
-        user = form.save()
+    MJEB_form = SignUpForm(MJEB_request.POST or None)
+    if MJEB_request.method == "POST" and MJEB_form.is_valid():
+        MJEB_user = MJEB_form.save()
         LoginLog.objects.create(
-            user=user,
-            username=user.get_username(),
+            user=MJEB_user,
+            username=MJEB_user.get_username(),
             action="create",
         )
-        login(request, user)
-        messages.success(request, f"Welcome, {user.username}! Your account is ready.")
+        login(MJEB_request, MJEB_user)
+        messages.success(MJEB_request, f"Welcome, {MJEB_user.username}! Your account is ready.")
         return redirect("student_list")
 
     return render(
-        request,
+        MJEB_request,
         "registration/signup.html",
-        {"form": form, "title": "Create account", "active": "signup"},
-    )
+        {"MJEB_form": MJEB_form, "MJEB_title": "Create account", "MJEB_active": "signup"},
+    )

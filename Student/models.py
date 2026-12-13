@@ -17,17 +17,17 @@ class Teacher(models.Model):
     @property
     def full_name(self):
         """Last, First Middle."""
-        parts = f"{self.last_name}, {self.first_name}"
+        MJEB_parts = f"{self.last_name}, {self.first_name}"
         if self.middle_name:
-            parts += f" {self.middle_name}"
-        return parts
+            MJEB_parts += f" {self.middle_name}"
+        return MJEB_parts
 
     def __str__(self):
         return f"{self.employee_id} - {self.full_name}"
 
 
 class Student(models.Model):
-    YEAR_LEVELS = [
+    MJEB_YEAR_LEVELS = [
         ("1", "1st Year"),
         ("2", "2nd Year"),
         ("3", "3rd Year"),
@@ -40,7 +40,7 @@ class Student(models.Model):
     last_name = models.CharField(max_length=50)
     email = models.EmailField(blank=True)
     course = models.CharField(max_length=100)
-    year_level = models.CharField(max_length=1, choices=YEAR_LEVELS, default="1")
+    year_level = models.CharField(max_length=1, choices=MJEB_YEAR_LEVELS, default="1")
     date_enrolled = models.DateField(auto_now_add=True)
     teacher = models.ForeignKey(
         Teacher,
@@ -57,10 +57,10 @@ class Student(models.Model):
     @property
     def full_name(self):
         """Last, First Middle."""
-        parts = f"{self.last_name}, {self.first_name}"
+        MJEB_parts = f"{self.last_name}, {self.first_name}"
         if self.middle_name:
-            parts += f" {self.middle_name}"
-        return parts
+            MJEB_parts += f" {self.middle_name}"
+        return MJEB_parts
 
     def __str__(self):
         return f"{self.student_id} - {self.full_name}"
@@ -69,7 +69,7 @@ class Student(models.Model):
 class LoginLog(models.Model):
     """Records every successful login and logout for auditing."""
 
-    ACTION_CHOICES = [
+    MJEB_ACTION_CHOICES = [
         ("create", "Create account"),
         ("login", "Login"),
         ("logout", "Logout"),
@@ -83,7 +83,7 @@ class LoginLog(models.Model):
         related_name="login_logs",
     )
     username = models.CharField(max_length=150)
-    action = models.CharField(max_length=10, choices=ACTION_CHOICES)
+    action = models.CharField(max_length=10, choices=MJEB_ACTION_CHOICES)
     logged_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -93,3 +93,4 @@ class LoginLog(models.Model):
 
     def __str__(self):
         return f"{self.username} {self.action} at {self.logged_at:%Y-%m-%d %H:%M:%S}"
+
