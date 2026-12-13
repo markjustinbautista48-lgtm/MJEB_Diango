@@ -96,16 +96,44 @@ WSGI_APPLICATION = "Student_Information_Systemt.wsgi.application"
 # Database
 # https://docs.djangoproject.com/en/5.0/ref/settings/#databases
 
+DB_ENGINE = os.environ.get("DB_ENGINE", "postgresql").strip().lower()
+_ENGINE_MAP = {
+    "postgresql": "django.db.backends.postgresql",
+    "postgres": "django.db.backends.postgresql",
+    "mssql": "mssql",
+    "sqlserver": "mssql",
+    "mysql": "django.db.backends.mysql",
+    "mariadb": "django.db.backends.mysql",
+}
+_DB_ENGINE = _ENGINE_MAP.get(DB_ENGINE, "django.db.backends.postgresql")
+
 DATABASES = {
     "default": {
-        "ENGINE": "django.db.backends.postgresql",
+        "ENGINE": _DB_ENGINE,
         "NAME": os.environ.get("DB_NAME", "student_information_system"),
-        "USER": os.environ.get("DB_USER", "mjeb_django"),
+        "USER": os.environ.get(
+            "DB_USER",
+            "mjeb_django" if _DB_ENGINE == "django.db.backends.postgresql" else "",
+        ),
         "PASSWORD": os.environ.get("DB_PASSWORD", ""),
         "HOST": os.environ.get("DB_HOST", "localhost"),
-        "PORT": os.environ.get("DB_PORT", "5432"),
+        "PORT": os.environ.get(
+            "DB_PORT",
+            {"django.db.backends.postgresql": "5432", "django.db.backends.mysql": "3306"}.get(
+                _DB_ENGINE, ""
+            ),
+        ),
+        "OPTIONS": {},
     }
 }
+# SQL Server (mssql) needs an ODBC driver option.
+if _DB_ENGINE == "mssql":
+    DATABASES["default"]["OPTIONS"]["driver"] = os.environ.get(
+        "DB_DRIVER", "ODBC Driver 17 for SQL Server"
+    )
+    # LocalDB / Windows auth: empty USER/PASSWORD -> trusted connection.
+    if not DATABASES["default"]["USER"]:
+        DATABASES["default"]["OPTIONS"]["trusted_connection"] = "yes"
 
 
 # Password validation
